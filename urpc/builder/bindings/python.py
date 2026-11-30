@@ -628,6 +628,43 @@ def _build_file(protocol, out):
     \n""").format(namespace_symbol(protocol, "open_device")), " " * 4))
 
     out.write(indent(dedent("""\
+        def open_device_force(self):
+            if self._handle is not None:
+                return False
+
+            handle = _lib.{}(self._uri)
+            if handle.value == _DeviceUndefined:
+                raise UrpcDeviceUndefinedError()
+            elif handle.value == _DeviceUnsupported:
+                raise UrpcDeviceUnsupportedError()
+
+            self._handle = handle
+            return True
+    \n""").format(namespace_symbol(protocol, "open_device_force")), " " * 4))
+
+    out.write(indent(dedent("""\
+        def enumerate_devices(self):
+            _lib.{}.restype = c_int
+            count = _lib.{}()
+            return count
+    \n""").format(namespace_symbol(protocol, "enumerate"), namespace_symbol(protocol, "enumerate")), " " * 4))
+
+    out.write(indent(dedent("""\
+        def get_device_info(self):
+            if self._handle is not None:
+                return False
+
+            handle = _lib.{}(self._uri)
+            if handle.value == _DeviceUndefined:
+                raise UrpcDeviceUndefinedError()
+            elif handle.value == _DeviceUnsupported:
+                raise UrpcDeviceUnsupportedError()
+
+            self._handle = handle
+            return True
+    \n""").format(namespace_symbol(protocol, "get_device_info")), " " * 4))
+
+    out.write(indent(dedent("""\
         def lib_version(self):
             ver_lib = create_string_buffer(str.encode("00.00.00"))
             result = _lib.{}(ver_lib)
