@@ -588,6 +588,15 @@ def _build_file(protocol, out):
             _validate_call(_lib.{}())
     \n\n""".format(namespace_symbol(protocol, "fix_usbser_sys"))))
 
+    out.write(dedent("""\
+        def enumerate_devices():
+            _lib.{}.restype = c_int
+            count = _lib.{}()
+            if count < 0:
+                _validate_call(count)
+            return count
+    \n""").format(namespace_symbol(protocol, "enumerate"), namespace_symbol(protocol, "enumerate")))
+
     out.write(dedent("class {}DeviceHandle:\n".format(protocol.name.title().replace(" ", ""))))
 
     _build_methods(protocol, simple_commands, accessors, argstructs, out)
@@ -641,13 +650,6 @@ def _build_file(protocol, out):
             self._handle = handle
             return True
     \n""").format(namespace_symbol(protocol, "open_device_force")), " " * 4))
-
-    out.write(indent(dedent("""\
-        def enumerate_devices(self):
-            _lib.{}.restype = c_int
-            count = _lib.{}()
-            return count
-    \n""").format(namespace_symbol(protocol, "enumerate"), namespace_symbol(protocol, "enumerate")), " " * 4))
 
     out.write(indent(dedent("""\
         def get_device_info(self):
