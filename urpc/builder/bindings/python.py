@@ -598,6 +598,7 @@ def _build_file(protocol, out):
 
     out.write(dedent("""\
         def enumerate_devices():
+            '''get number of available COM devices'''
             _lib.{}.restype = c_int
             count = _lib.{}()
             if count < 0:
@@ -621,6 +622,7 @@ def _build_file(protocol, out):
         )
 
     def get_device_info(index):
+        '''get VID, PID, Manufacturer, etc'''
         _lib.{}.restype = DeviceInfo
         _lib.{}.argtypes = [c_int]
         device_info = _lib.{}(index)
@@ -657,6 +659,10 @@ def _build_file(protocol, out):
 
     out.write(indent(dedent("""\
         def open_device(self):
+            '''
+            open uRPC device
+            error, if library is for another
+            '''
             if self._handle is not None:
                 return False
 
@@ -672,6 +678,10 @@ def _build_file(protocol, out):
 
     out.write(indent(dedent("""\
         def open_device_force(self):
+            '''
+            open every uRPC device
+            even if library is for another
+            '''
             if self._handle is not None:
                 return False
 
