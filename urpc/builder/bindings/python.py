@@ -548,7 +548,15 @@ def _build_file(protocol, out):
 
 
         _lib.{}.restype = _device_t
-    \n\n""".format(namespace_symbol(protocol, "open_device"))))
+        _lib.{}.restype = _device_t
+
+        _lib.{}.argtypes = [c_char_p]
+        _lib.{}.argtypes = [c_char_p]
+    \n\n""".format(namespace_symbol(protocol, "open_device"),
+                   namespace_symbol(protocol, "open_device_force"),
+                   namespace_symbol(protocol, "open_device"),
+                   namespace_symbol(protocol, "open_device_force")))
+    )
 
     out.write(dedent("""\
         @CFUNCTYPE(None, c_int, c_wchar_p, c_void_p)
@@ -596,6 +604,32 @@ def _build_file(protocol, out):
                 _validate_call(count)
             return count
     \n""").format(namespace_symbol(protocol, "enumerate"), namespace_symbol(protocol, "enumerate")))
+
+
+    out.write(dedent("""\
+    len_of_string = 20  # consistently with C lib
+    class DeviceInfo(Structure):
+        _fields_ = (
+            ("port_name", c_ubyte * len_of_string),
+            ("vid", c_int),
+            ("pid", c_int),
+            ("manufacturer", c_ubyte * len_of_string),
+            ("product", c_ubyte * len_of_string),
+            ("serial_number", c_ubyte * len_of_string),
+            ("usb_bus", c_int),
+            ("usb_address", c_int),
+        )
+
+    def get_device_info(index):
+        _lib.{}.restype = DeviceInfo
+        _lib.{}.argtypes = [c_int]
+        device_info = _lib.{}(index)
+        return device_info
+    \n\n""").format(namespace_symbol(protocol, "get_device_info"),
+                                      namespace_symbol(protocol, "get_device_info"),
+                                      namespace_symbol(protocol, "get_device_info"))
+    )
+
 
     out.write(dedent("class {}DeviceHandle:\n".format(protocol.name.title().replace(" ", ""))))
 
@@ -650,21 +684,6 @@ def _build_file(protocol, out):
             self._handle = handle
             return True
     \n""").format(namespace_symbol(protocol, "open_device_force")), " " * 4))
-
-    out.write(indent(dedent("""\
-        def get_device_info(self):
-            if self._handle is not None:
-                return False
-
-            handle = _lib.{}(self._uri)
-            if handle.value == _DeviceUndefined:
-                raise UrpcDeviceUndefinedError()
-            elif handle.value == _DeviceUnsupported:
-                raise UrpcDeviceUnsupportedError()
-
-            self._handle = handle
-            return True
-    \n""").format(namespace_symbol(protocol, "get_device_info")), " " * 4))
 
     out.write(indent(dedent("""\
         def lib_version(self):
