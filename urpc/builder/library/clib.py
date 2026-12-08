@@ -1574,8 +1574,9 @@ class _ClibBuilderImpl(ClangView):
         SET_TARGET_PROPERTIES({library_target} PROPERTIES COMPILE_DEFINITIONS "{build_indicator_macro}")
         SET_TARGET_PROPERTIES({library_target} PROPERTIES PUBLIC_HEADER {library_name_lowercase}.h)
 
+        include(GNUInstallDirs)
+
         IF(UNIX)
-            include(GNUInstallDirs)
             INSTALL(TARGETS {library_target}
                 LIBRARY DESTINATION ${{CMAKE_INSTALL_LIBDIR}}
                 PUBLIC_HEADER DESTINATION ${{CMAKE_INSTALL_INCLUDEDIR}})
