@@ -100,7 +100,7 @@ class _ClibBuilderImpl(ClangView):
 
     def __generate_parsed_uri_struct(self):
         return dedent("""
-            typedef struct 
+            typedef struct
             {
                 const char *scheme_begin;
                 size_t scheme_len;
@@ -441,22 +441,21 @@ class _ClibBuilderImpl(ClangView):
         descr = ""
         return descr + self.__generate_function(
             "static void", func_name, "const char *src, char *dst, size_t dst_size",
-                        body=dedent("""\
-                            if (src == NULL || dst_size == 0) { if (dst_size) dst[0] = '\\0'; return; }
+            body=dedent("""\
+                if (src == NULL || dst_size == 0) { if (dst_size) dst[0] = '\\0'; return; }
 
-                        #ifdef _WIN32
-                            if (strncmp(src, "\\\\\\\\.\\\\", 4) == 0)
-                                src += 4;
-                            size_t i = 0;
-                            for (; src[i] != '\\0' && i + 1 < dst_size; i++)
-                                dst[i] = (char)toupper((unsigned char)src[i]);
-                            dst[i] = '\\0';
-                        #else
-                            strncpy(dst, src, dst_size - 1);
-                            dst[dst_size - 1] = '\\0';
-                        #endif
-                        """)
-        )
+            #ifdef _WIN32
+                if (strncmp(src, "\\\\\\\\.\\\\", 4) == 0)
+                    src += 4;
+                size_t i = 0;
+                for (; src[i] != '\\0' && i + 1 < dst_size; i++)
+                    dst[i] = (char)toupper((unsigned char)src[i]);
+                dst[i] = '\\0';
+            #else
+                strncpy(dst, src, dst_size - 1);
+                dst[dst_size - 1] = '\\0';
+            #endif
+            """))
 
     def __generate_parse_uri_func(self, signature_only=False):
         if signature_only:
@@ -465,27 +464,26 @@ class _ClibBuilderImpl(ClangView):
         descr = ""
         return descr + self.__generate_function(
             "static bool", func_name, "const char *uri, parsed_uri *out",
-                        body=dedent("""\
-                            if (uri == NULL || out == NULL)
-                                return false;
+            body=dedent("""\
+                if (uri == NULL || out == NULL)
+                    return false;
 
-                            const char *colon = strchr(uri, ':');
-                            if (colon == NULL)
-                                return false;
+                const char *colon = strchr(uri, ':');
+                if (colon == NULL)
+                    return false;
 
-                            out->scheme_begin = uri;
-                            out->scheme_len = (size_t)(colon - uri);
-                            if (out->scheme_len == 0)
-                                return false;
+                out->scheme_begin = uri;
+                out->scheme_len = (size_t)(colon - uri);
+                if (out->scheme_len == 0)
+                    return false;
 
-                            if (colon[1] == '/' && colon[2] == '/')
-                                out->rest = colon + 3;
-                            else
-                                out->rest = colon + 1;
+                if (colon[1] == '/' && colon[2] == '/')
+                    out->rest = colon + 3;
+                else
+                    out->rest = colon + 1;
 
-                            return true;
-                            """)
-        )
+                return true;
+                """))
 
     def __generate_open_force_func(self, signature_only=False):
         descr = ""
@@ -540,7 +538,7 @@ class _ClibBuilderImpl(ClangView):
                 while (impl_by_handle.count(handle) != 0);
                 impl_by_handle[handle] = device;
             }
-            
+
             return handle;
             """)
         )
