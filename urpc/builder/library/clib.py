@@ -1652,7 +1652,7 @@ class _ClibBuilderImpl(ClangView):
             IF(("${{CMAKE_SYSTEM_PROCESSOR}}" MATCHES "^(x86_64|AMD64|amd64)$") AND (${{CMAKE_SIZEOF_VOID_P}} EQUAL 8))
                 SET(LIBSERIALPORT_NAME "${{LIBSERIALPORT_DIR}}/linux_x86_64/libserialport.a")
             ELSEIF(${{CMAKE_SYSTEM_PROCESSOR}} STREQUAL aarch64)
-                SET(LIBSERIALPORT_NAME "${{LIBSERIALPORT_DIR}}/debian_arm64/libserialport.a")
+                SET(LIBSERIALPORT_NAME "${{LIBSERIALPORT_DIR}}/linux_arm64/libserialport.a")
             ELSE()
                 FIND_LIBRARY(LIBSERIALPORT_NAME NAMES libserialport.a)
                 IF(NOT LIBSERIALPORT_NAME)
