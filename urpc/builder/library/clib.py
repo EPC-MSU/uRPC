@@ -898,6 +898,9 @@ class _ClibBuilderImpl(ClangView):
             picojson::value::object profile_json;
             """)
 
+            if not self.__getters:
+                raise Exception("Error! No accessors in protocol")
+
             for cmd in self.__getters:
                 body += "{\n" + indent(generate_command_serializer(cmd), "    ") + "}\n"
 
@@ -1076,6 +1079,9 @@ class _ClibBuilderImpl(ClangView):
                 return result_error;
             }
             """)
+
+            if not self._accessors:
+                raise Exception("Error! No accessors in protocol")
 
             for acc in self._accessors:
                 body += generate_command_deserializer(profile_data_var_name, acc)

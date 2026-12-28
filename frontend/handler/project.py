@@ -135,7 +135,31 @@ class ProjectHandler(BaseRequestHandler):
     def get(self, action):
         protocol = self._sessions[self.current_user]
 
-        output_buffer, file_name, mime = BytesIO(), "", ""
+        output_buffer = BytesIO()
+        try:
+            file_name, mime = self._dispatch_get(action, protocol, output_buffer)
+        except HTTPError:
+            raise
+        except Exception as e:
+            EditorHandler.messages["generate-message"] = str(e) or type(e).__name__
+            self.redirect("/")
+            return
+
+        self._write_output(output_buffer, file_name, mime)
+
+    def _write_output(self, output_buffer, file_name, mime):
+        output_buffer.seek(0)
+
+        while True:
+            data = output_buffer.read(16384)
+            if not data:
+                break
+            self.write(data)
+
+        self.set_header("Content-Type", mime)
+        self.set_header("Content-Disposition", 'attachment; filename="' + file_name + '"')
+
+    def _dispatch_get(self, action, protocol, output_buffer):
         if action == "save":
             self._json_storage.save(protocol, output_buffer)
             file_name = "{}.json".format(_normalize_protocol_name(protocol))
@@ -176,16 +200,7 @@ class ProjectHandler(BaseRequestHandler):
         else:
             raise HTTPError(404)
 
-        output_buffer.seek(0)
-
-        while True:
-            data = output_buffer.read(16384)
-            if not data:
-                break
-            self.write(data)
-
-        self.set_header("Content-Type", mime)
-        self.set_header("Content-Disposition", 'attachment; filename="' + file_name + '"')
+        return file_name, mime
 
     def post(self, action):
         if action == "load":

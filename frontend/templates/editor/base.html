@@ -76,7 +76,7 @@
         <button type="submit" class="pure-button pure-button-primary">Generate</button>
     </fieldset>
     </form>
-    <p class="form-legend">Library</p>
+    <p class="form-legend">Library <span class="error-message">{{ messages.get("generate-message", "") }}</span></p>
     <form class="pure-form" action="{{ reverse_url("project", "generate_library")[1:] }}" method="get">
     <fieldset>
         <button type="submit" class="pure-button pure-button-primary">Generate</button>
