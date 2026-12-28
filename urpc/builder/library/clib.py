@@ -368,7 +368,7 @@ class _ClibBuilderImpl(ClangView):
                 std::lock_guard<std::mutex> lock(impl_by_handle_mutex);
                 do
                 {
-                    handle = rand();
+                    handle = std::rand();
                 }
                 while (impl_by_handle.count(handle) != 0);
                 impl_by_handle[handle] = device;
@@ -531,7 +531,7 @@ class _ClibBuilderImpl(ClangView):
                 std::lock_guard<std::mutex> lock(impl_by_handle_mutex);
                 do
                 {
-                    handle = rand();
+                    handle = std::rand();
                 }
                 while (impl_by_handle.count(handle) != 0);
                 impl_by_handle[handle] = device;
@@ -898,6 +898,9 @@ class _ClibBuilderImpl(ClangView):
             picojson::value::object profile_json;
             """)
 
+            if not self.__getters:
+                raise Exception("Error! No accessors in protocol")
+
             for cmd in self.__getters:
                 body += "{\n" + indent(generate_command_serializer(cmd), "    ") + "}\n"
 
@@ -1077,6 +1080,9 @@ class _ClibBuilderImpl(ClangView):
             }
             """)
 
+            if not self._accessors:
+                raise Exception("Error! No accessors in protocol")
+
             for acc in self._accessors:
                 body += generate_command_deserializer(profile_data_var_name, acc)
 
@@ -1220,6 +1226,7 @@ class _ClibBuilderImpl(ClangView):
             #include <map>
             #include <mutex>
             #include <cstring>
+            #include <cstdlib>
             #include <cctype>
             #include <zf_log.h>
             #include "urpc.h"
