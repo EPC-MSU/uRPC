@@ -368,7 +368,7 @@ class _ClibBuilderImpl(ClangView):
                 std::lock_guard<std::mutex> lock(impl_by_handle_mutex);
                 do
                 {
-                    handle = rand();
+                    handle = std::rand();
                 }
                 while (impl_by_handle.count(handle) != 0);
                 impl_by_handle[handle] = device;
@@ -531,7 +531,7 @@ class _ClibBuilderImpl(ClangView):
                 std::lock_guard<std::mutex> lock(impl_by_handle_mutex);
                 do
                 {
-                    handle = rand();
+                    handle = std::rand();
                 }
                 while (impl_by_handle.count(handle) != 0);
                 impl_by_handle[handle] = device;
@@ -1226,6 +1226,7 @@ class _ClibBuilderImpl(ClangView):
             #include <map>
             #include <mutex>
             #include <cstring>
+            #include <cstdlib>
             #include <cctype>
             #include <zf_log.h>
             #include "urpc.h"
